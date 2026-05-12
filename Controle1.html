@@ -98,6 +98,10 @@
                     <label><span>Janela de tempo</span><output id="ov-tmax-val">3.0 s</output></label>
                     <input id="ov-tmax" type="range" min="0.5" max="30" step="0.5" value="3" oninput="setOverlayModal('tMax', this.value)">
                 </div>
+                <div class="mini-control">
+                    <label><span>Ganho exploratorio LGR</span><output id="ov-rootgain-val">1.00x</output></label>
+                    <input id="ov-rootgain" type="range" min="0" max="4" step="0.02" value="1" oninput="setRootGain(this.value)">
+                </div>
             </section>
 
             <section id="panel-plant" class="overlay-page p-3 space-y-3">
@@ -388,6 +392,27 @@
         </div>
     </div>
 
+    <!-- LUGAR DAS RAIZES: conceito isolado de variacao de ganho -->
+    <div class="card w-full min-h-[390px]">
+        <div class="card-header text-rose-400">
+            <div>
+                <span>6B. Lugar das Raizes: polos quando o ganho K varia</span>
+                <span class="block text-[10px] text-slate-500 font-normal mt-0.5">Modelo didatico: 1 + K/[s(s+a)] = 0  ->  s&sup2; + a s + K = 0, com a = 2&zeta;&omega;<sub>n</sub></span>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="text-slate-400">K</span>
+                <input id="slider-rootgain" type="range" min="0" max="4" step="0.02" value="1" oninput="setRootGain(this.value)" class="w-40">
+                <span id="val-rootgain" class="text-rose-300 font-bold min-w-[4rem] text-right">1.00x</span>
+            </div>
+        </div>
+        <div class="card-body p-2 relative">
+            <div id="root-locus-info" class="absolute top-4 right-4 bg-slate-900/90 border border-slate-700 rounded p-2 text-[10px] text-slate-300 z-10 shadow-lg pointer-events-none max-w-[260px]">
+                <!-- Conteudo injetado via JS -->
+            </div>
+            <canvas id="canvas-root-locus"></canvas>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Bode Magnitude -->
         <div class="card min-h-[300px]">
@@ -458,6 +483,7 @@
             markerW: 5.0,
             showBodeMarker: true,
             showBodeAsymptotes: true,
+            rootGainMul: 1.0,
             activeOverlay: 'quick',
             phys: {
                 r: 3.0,
@@ -482,12 +508,13 @@
         const ctxSPlane = document.getElementById('canvas-splane').getContext('2d');
         const ctxZPlane = document.getElementById('canvas-zplane').getContext('2d');
         const ctxNyquist = document.getElementById('canvas-nyquist').getContext('2d');
+        const ctxRootLocus = document.getElementById('canvas-root-locus').getContext('2d');
         const ctxTime = document.getElementById('canvas-time').getContext('2d');
         const ctxBodeMag = document.getElementById('canvas-bode-mag').getContext('2d');
         const ctxBodePhase = document.getElementById('canvas-bode-phase').getContext('2d');
 
         function resizeCanvases() {
-            const canvases = [ctxSPlane.canvas, ctxZPlane.canvas, ctxNyquist.canvas, ctxTime.canvas, ctxBodeMag.canvas, ctxBodePhase.canvas];
+            const canvases = [ctxSPlane.canvas, ctxZPlane.canvas, ctxNyquist.canvas, ctxRootLocus.canvas, ctxTime.canvas, ctxBodeMag.canvas, ctxBodePhase.canvas];
             canvases.forEach(c => {
                 const rect = c.parentElement.getBoundingClientRect();
                 c.width = rect.width; c.height = rect.height;
@@ -658,6 +685,12 @@
 
         function setOverlayAsymptotes(checked) {
             sys.showBodeAsymptotes = checked;
+            syncOverlayValues();
+            drawAll();
+        }
+
+        function setRootGain(value) {
+            sys.rootGainMul = clamp(parseFloat(value), 0, 4);
             syncOverlayValues();
             drawAll();
         }
@@ -938,6 +971,10 @@
             }
             setValue('ov-tmax', sys.tMax.toFixed(1));
             setText('ov-tmax-val', sys.tMax.toFixed(1) + ' s');
+            setValue('ov-rootgain', sys.rootGainMul.toFixed(2));
+            setValue('slider-rootgain', sys.rootGainMul.toFixed(2));
+            setText('ov-rootgain-val', sys.rootGainMul.toFixed(2) + 'x');
+            setText('val-rootgain', sys.rootGainMul.toFixed(2) + 'x');
             setValue('ov-ts', sys.Ts.toFixed(3));
             setText('ov-ts-val', sys.Ts.toFixed(3) + ' s');
 
@@ -1510,6 +1547,127 @@
             }
         }
 
+        function getRootLocusRoots(kValue) {
+            const a = 2 * sys.zeta * sys.wn;
+            const disc = a * a - 4 * kValue;
+            if(disc >= 0) {
+                const root = Math.sqrt(disc);
+                return [
+                    { r: (-a + root) / 2, i: 0 },
+                    { r: (-a - root) / 2, i: 0 }
+                ];
+            }
+            return [
+                { r: -a / 2, i: Math.sqrt(-disc) / 2 },
+                { r: -a / 2, i: -Math.sqrt(-disc) / 2 }
+            ];
+        }
+
+        function drawRootLocus() {
+            const ctx = ctxRootLocus; const w = ctx.canvas.width; const h = ctx.canvas.height;
+            ctx.clearRect(0,0,w,h);
+            const a = 2 * sys.zeta * sys.wn;
+            const currentK = sys.wn * sys.wn;
+            const maxK = Math.max(currentK * 4, a * a * 1.25, 1);
+            const kNow = currentK * sys.rootGainMul;
+            const breakK = a * a / 4;
+            const stable = a > 0 && kNow > 0;
+
+            const rootsAtMax = getRootLocusRoots(maxK);
+            const maxImag = Math.max(2, ...rootsAtMax.map(p => Math.abs(p.i)), sys.wn * 1.35);
+            const minReal = Math.min(-Math.abs(a) - 2, -sys.wn * 1.8, -2);
+            const maxReal = Math.max(2, Math.abs(a) * 0.35 + 1);
+            const padX = 52, padY = 28;
+            const plotW = w - padX * 2, plotH = h - padY * 2;
+            const mapX = (x) => padX + ((x - minReal) / (maxReal - minReal)) * plotW;
+            const mapY = (y) => h - padY - ((y + maxImag) / (2 * maxImag)) * plotH;
+
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.06)';
+            ctx.fillRect(padX, padY, Math.max(0, mapX(0) - padX), plotH);
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.06)';
+            ctx.fillRect(mapX(0), padY, w - padX - mapX(0), plotH);
+
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)'; ctx.lineWidth = 1; ctx.beginPath();
+            for(let x = Math.ceil(minReal); x <= maxReal; x += 1) { ctx.moveTo(mapX(x), padY); ctx.lineTo(mapX(x), h - padY); }
+            for(let y = -Math.floor(maxImag); y <= maxImag; y += 1) { ctx.moveTo(padX, mapY(y)); ctx.lineTo(w - padX, mapY(y)); }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.beginPath();
+            ctx.moveTo(padX, mapY(0)); ctx.lineTo(w - padX, mapY(0));
+            ctx.moveTo(mapX(0), padY); ctx.lineTo(mapX(0), h - padY);
+            ctx.stroke();
+
+            const branchA = [], branchB = [];
+            for(let i=0; i<=420; i++) {
+                const k = (i / 420) * maxK;
+                const roots = getRootLocusRoots(k);
+                branchA.push(roots[0]);
+                branchB.push(roots[1]);
+            }
+
+            const drawBranch = (points, color) => {
+                ctx.beginPath();
+                points.forEach((p, idx) => {
+                    const px = mapX(p.r), py = mapY(p.i);
+                    if(idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                });
+                ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+            };
+            drawBranch(branchA, '#fb7185');
+            drawBranch(branchB, '#38bdf8');
+
+            const drawX = (x, y, color = '#f8fafc') => {
+                ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+                ctx.moveTo(x-7, y-7); ctx.lineTo(x+7, y+7);
+                ctx.moveTo(x+7, y-7); ctx.lineTo(x-7, y+7);
+                ctx.stroke();
+            };
+            const drawDot = (x, y, color) => {
+                ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+            };
+
+            drawX(mapX(0), mapY(0), '#f8fafc');
+            drawX(mapX(-a), mapY(0), '#f8fafc');
+            if(a > 0 && breakK <= maxK) {
+                drawDot(mapX(-a / 2), mapY(0), '#facc15');
+                ctx.fillStyle = '#facc15'; ctx.font = '10px sans-serif';
+                ctx.fillText('breakaway', mapX(-a / 2) + 8, mapY(0) - 8);
+            }
+
+            const nowRoots = getRootLocusRoots(kNow);
+            nowRoots.forEach(p => {
+                ctx.beginPath(); ctx.arc(mapX(p.r), mapY(p.i), 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#facc15'; ctx.fill();
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+            });
+
+            if(a > 0) {
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+                ctx.beginPath(); ctx.moveTo(mapX(-a / 2), padY); ctx.lineTo(mapX(-a / 2), h - padY); ctx.stroke(); ctx.setLineDash([]);
+            }
+
+            ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+            ctx.fillText('jω', mapX(0) + 5, padY + 12);
+            ctx.fillText('σ', w - padX + 8, mapY(0) - 5);
+            ctx.fillStyle = '#f8fafc'; ctx.font = '10px sans-serif';
+            ctx.fillText('x polos de malha aberta: 0 e -a', padX + 8, h - 10);
+
+            const r0 = nowRoots[0], r1 = nowRoots[1];
+            const info = document.getElementById('root-locus-info');
+            if(info) {
+                info.innerHTML = `
+                    <div class="font-bold text-rose-300 mb-1">Leitura do LGR</div>
+                    <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+                        <span>a = 2ζωn</span><strong class="text-right">${a.toFixed(2)}</strong>
+                        <span>K atual</span><strong class="text-right">${kNow.toFixed(2)}</strong>
+                        <span>K breakaway</span><strong class="text-right">${breakK.toFixed(2)}</strong>
+                        <span>polos</span><strong class="text-right">${r0.r.toFixed(2)} ${Math.abs(r0.i) > 0.01 ? `± j${Math.abs(r0.i).toFixed(2)}` : ', ' + r1.r.toFixed(2)}</strong>
+                        <span>condicao</span><strong class="text-right ${stable ? 'text-emerald-300' : 'text-red-300'}">${stable ? 'estavel' : 'instavel/marginal'}</strong>
+                    </div>
+                    <div class="mt-2 text-slate-400">O ponto amarelo anda sobre o lugar das raizes quando K muda. Em K = ωn² ele coincide com os polos do sistema atual.</div>`;
+            }
+        }
+
         function drawTimeResponse() {
             const ctx = ctxTime; const w = ctx.canvas.width; const h = ctx.canvas.height;
             ctx.clearRect(0,0,w,h);
@@ -1903,7 +2061,7 @@
         }
 
         function drawAll() {
-            drawSPlane(); drawZPlane(); drawNyquist(); drawTimeResponse(); drawBodeMag(); drawBodePhase();
+            drawSPlane(); drawZPlane(); drawNyquist(); drawRootLocus(); drawTimeResponse(); drawBodeMag(); drawBodePhase();
         }
 
         function animateLoop() {
