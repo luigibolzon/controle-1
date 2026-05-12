@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandbox MATLAB - Controle 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen p-4 flex flex-col gap-4">
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-lg">
+        <div>
+            <h1 class="text-2xl font-bold text-sky-300">Sandbox MATLAB - Controle 1</h1>
+            <p class="text-sm text-slate-400">Monte L(s) por zeros, polos e ganho, escolha aberta/fechada e gere os graficos.</p>
+        </div>
+        <a href="Controle1.html" class="mini-btn">Voltar ao dashboard principal</a>
+    </header>
+
+    <!-- SANDBOX MATLAB: construtor livre por zeros, polos e ganho -->
+    <div class="card w-full">
+        <div class="card-header text-sky-400">
+            <div>
+                <span>6C. Sandbox MATLAB: monte L(s) por zeros, polos e ganho</span>
+                <span class="block text-[10px] text-slate-500 font-normal mt-0.5">Use listas como -2, -1+3j, -1-3j. Em malha fechada: T(s) = L(s)/(1 + L(s)).</span>
+            </div>
+            <button onclick="calculateCustomSystem()" class="mini-btn border-sky-700 text-sky-200">Calcular graficos</button>
+        </div>
+        <div class="card-body bg-slate-950 grid grid-cols-1 xl:grid-cols-4 gap-4">
+            <div class="space-y-3">
+                <div class="mini-control">
+                    <label><span>Ganho K de C(s)</span><output id="custom-k-val">1.00</output></label>
+                    <input id="custom-k" type="range" min="-20" max="20" step="0.1" value="1" oninput="document.getElementById('custom-k-val').textContent = parseFloat(this.value).toFixed(2)">
+                </div>
+                <div class="mini-control">
+                    <label><span>Zeros de L(s)=C(s)G(s)</span></label>
+                    <textarea id="custom-zeros" rows="3" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1 text-slate-100 text-xs" placeholder="-2, -1+3j, -1-3j">-2</textarea>
+                </div>
+                <div class="mini-control">
+                    <label><span>Polos de L(s)=C(s)G(s)</span></label>
+                    <textarea id="custom-poles" rows="3" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1 text-slate-100 text-xs" placeholder="0, -4, -1+2j, -1-2j">0, -4</textarea>
+                </div>
+                <div class="mini-control">
+                    <label><span>Tipo de analise</span></label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="custom-mode-open" onclick="setCustomMode('open')" class="mini-btn active">Aberta L(s)</button>
+                        <button id="custom-mode-closed" onclick="setCustomMode('closed')" class="mini-btn">Fechada T(s)</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="loadCustomExample('pid')" class="mini-btn">Ex. PD/PID</button>
+                    <button onclick="loadCustomExample('closed2')" class="mini-btn">Ex. 2a ordem</button>
+                </div>
+                <div id="custom-status" class="concept-pill text-xs text-slate-300">Pronto para calcular.</div>
+            </div>
+
+            <div class="xl:col-span-3 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="border border-slate-700 bg-slate-900 rounded-lg min-h-[280px] flex flex-col overflow-hidden">
+                    <div class="px-3 py-2 border-b border-slate-700 text-sky-300 font-semibold text-sm"><span>Polos e Zeros</span></div>
+                    <div class="p-2 flex-1"><canvas id="canvas-custom-pz"></canvas></div>
+                </div>
+                <div class="border border-slate-700 bg-slate-900 rounded-lg min-h-[280px] flex flex-col overflow-hidden">
+                    <div class="px-3 py-2 border-b border-slate-700 text-yellow-300 font-semibold text-sm"><span>Bode do sistema calculado</span></div>
+                    <div class="p-2 flex-1"><canvas id="canvas-custom-bode"></canvas></div>
+                </div>
+                <div class="border border-slate-700 bg-slate-900 rounded-lg min-h-[280px] flex flex-col overflow-hidden">
+                    <div class="px-3 py-2 border-b border-slate-700 text-orange-300 font-semibold text-sm"><span>Nyquist</span></div>
+                    <div class="p-2 flex-1"><canvas id="canvas-custom-nyquist"></canvas></div>
+                </div>
+                <div class="border border-slate-700 bg-slate-900 rounded-lg min-h-[280px] flex flex-col overflow-hidden">
+                    <div class="px-3 py-2 border-b border-slate-700 text-emerald-300 font-semibold text-sm"><span>Resposta ao Degrau</span></div>
+                    <div class="p-2 flex-1"><canvas id="canvas-custom-step"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="js/matlab-sandbox.js"></script>
+</body>
+</html>
