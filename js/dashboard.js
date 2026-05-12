@@ -55,7 +55,7 @@
         }
         window.addEventListener('resize', resizeCanvases);
 
-        // --- LÃ³gica de InteraÃ§Ã£o ---
+        // --- Lógica de Interação ---
         function setPreset(type) {
             document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('btn-' + type).classList.add('active');
@@ -78,7 +78,7 @@
             document.querySelectorAll('.sys-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('btn-sys-' + type).classList.add('active');
             
-            // Troca o modo sugerido de diagrama dependendo da fÃ­sica
+            // Troca o modo sugerido de diagrama dependendo da física
             if(type === 'motor') {
                 sys.diagramMode = 'closed';
                 document.getElementById('sel-diagram').value = 'closed';
@@ -586,7 +586,7 @@
             let uText = "u(t)"; let uValTxt = "";
             if(sys.inputType === 'step') { uText = "u(t)"; uValTxt = "Degrau = 1"; }
             if(sys.inputType === 'ramp') { uText = "r(t)"; uValTxt = "Rampa = t"; }
-            if(sys.inputType === 'impulse') { uText = "Î´(t)"; uValTxt = "Impulso = Î´(t)"; }
+            if(sys.inputType === 'impulse') { uText = "δ(t)"; uValTxt = "Impulso = δ(t)"; }
             document.getElementById('txt-input-type').textContent = uValTxt;
 
             let pdText = sys.hasZero ? `[${uText} - ${uText}'/${sys.zeroPos.toFixed(1)}]` : uText;
@@ -628,9 +628,9 @@
             syncOverlayValues();
 
             const stabEl = document.getElementById('txt-estabilidade');
-            if(sys.zeta < 0) { stabEl.textContent = 'INSTÃVEL'; stabEl.className = 'text-xs px-2 py-1 bg-red-900 text-red-300 rounded font-bold ml-2'; }
+            if(sys.zeta < 0) { stabEl.textContent = 'INSTÁVEL'; stabEl.className = 'text-xs px-2 py-1 bg-red-900 text-red-300 rounded font-bold ml-2'; }
             else if(sys.zeta === 0) { stabEl.textContent = 'MARGINAL'; stabEl.className = 'text-xs px-2 py-1 bg-yellow-900 text-yellow-300 rounded font-bold ml-2'; }
-            else { stabEl.textContent = 'ESTÃVEL'; stabEl.className = 'text-xs px-2 py-1 bg-emerald-900 text-emerald-300 rounded font-bold ml-2'; }
+            else { stabEl.textContent = 'ESTÁVEL'; stabEl.className = 'text-xs px-2 py-1 bg-emerald-900 text-emerald-300 rounded font-bold ml-2'; }
 
             updateBlockDiagram(); // NOVO: Redesenha o Diagrama de Blocos
             drawAll();
@@ -648,9 +648,9 @@
             let baseDen = `s&sup2; + ${b.toFixed(1)}s + ${c.toFixed(1)}`;
 
             if (sys.diagramMode === 'open') {
-                desc.innerHTML = `O comportamento mostrado nos grÃ¡ficos vem de uma <strong>Malha Aberta Direta</strong>. O sistema filtra a entrada sozinho. Erros na saÃ­da sÃ£o ignorados.`;
+                desc.innerHTML = `O comportamento mostrado nos gráficos vem de uma <strong>Malha Aberta Direta</strong>. O sistema filtra a entrada sozinho. Erros na saída são ignorados.`;
                 
-                // Em malha aberta, G_fwd Ã© o prÃ³prio G(s)
+                // Em malha aberta, G_fwd é o próprio G(s)
                 numFwd = document.getElementById('eq-num').innerText;
                 denFwd = baseDen;
 
@@ -664,7 +664,7 @@
                     <rect x="200" y="15" width="200" height="90" fill="#1e293b" stroke="#3b82f6" stroke-width="2" rx="8"/>
                     <text x="300" y="45" fill="#f8fafc" text-anchor="middle" font-weight="bold" font-style="italic" font-size="18">${numFwd}</text>
                     <line x1="220" y1="58" x2="380" y2="58" stroke="#64748b" stroke-width="1"/>
-                    <text x="300" y="80" fill="#f8fafc" text-anchor="middle" font-weight="bold" font-style="italic" font-size="18">${denFwd.replace('&sup2;', 'Â²')}</text>
+                    <text x="300" y="80" fill="#f8fafc" text-anchor="middle" font-weight="bold" font-style="italic" font-size="18">${denFwd.replace('&sup2;', '²')}</text>
 
                     <!-- Seta Y(s) -->
                     <line x1="400" y1="60" x2="500" y2="60" stroke="#facc15" stroke-width="2" marker-end="url(#arrow)"/>
@@ -678,7 +678,7 @@
                 </svg>`;
 
             } else {
-                desc.innerHTML = `O comportamento mostrado nos grÃ¡ficos Ã© obtido forÃ§ando o sistema atravÃ©s de uma <strong>Malha Fechada (RealimentaÃ§Ã£o Negativa)</strong>. A matemÃ¡tica reverteu a malha direta para descobrir como era a planta original isolada! Note o <strong>Integrador 's'</strong> aparecendo!`;
+                desc.innerHTML = `O comportamento mostrado nos gráficos é obtido forçando o sistema através de uma <strong>Malha Fechada (Realimentação Negativa)</strong>. A matemática reverteu a malha direta para descobrir como era a planta original isolada! Note o <strong>Integrador 's'</strong> aparecendo!`;
                 
                 // Em malha fechada, G_fwd = G / (1 - G) -> N / (D - N)
                 if (sys.type === 'rlc_lp' || sys.type === 'motor') {
@@ -688,10 +688,10 @@
                 } else if (sys.type === 'rlc_bp') {
                     numFwd = sys.hasZero ? `${b.toFixed(1)}s(1 - s/${z0.toFixed(1)})` : `${b.toFixed(1)}s`;
                     let s2_coeff = sys.hasZero ? (1 + b/z0) : 1;
-                    denFwd = `${s2_coeff.toFixed(1)}sÂ² + ${c.toFixed(1)}`; // Oscilador nÃ£o amortecido!
+                    denFwd = `${s2_coeff.toFixed(1)}s² + ${c.toFixed(1)}`; // Oscilador não amortecido!
                 } else if (sys.type === 'rlc_hp') {
-                    numFwd = sys.hasZero ? `sÂ²(1 - s/${z0.toFixed(1)})` : `sÂ²`;
-                    denFwd = sys.hasZero ? `(ExpressÃ£o AlgÃ©brica Longa)` : `${b.toFixed(1)}s + ${c.toFixed(1)}`; 
+                    numFwd = sys.hasZero ? `s²(1 - s/${z0.toFixed(1)})` : `s²`;
+                    denFwd = sys.hasZero ? `(Expressão Algébrica Longa)` : `${b.toFixed(1)}s + ${c.toFixed(1)}`; 
                 }
 
                 container.innerHTML = `
@@ -754,9 +754,9 @@
                 <line x1="170" y1="50" x2="170" y2="80" stroke="currentColor" stroke-width="2"/>
                 <line x1="170" y1="80" x2="20" y2="80" stroke="currentColor" stroke-width="2"/>
                 <line x1="20" y1="80" x2="20" y2="62" stroke="currentColor" stroke-width="2"/>
-                <text x="75" y="45" fill="${isBp ? '#a855f7' : '#94a3b8'}" font-size="12" text-anchor="middle">R${isBp ? ' (SaÃ­da)' : ''}</text>
-                <text x="128" y="45" fill="${isHp ? '#facc15' : '#94a3b8'}" font-size="12" text-anchor="middle">L${isHp ? ' (SaÃ­da)' : ''}</text>
-                <text x="195" y="48" fill="${isLp ? '#38bdf8' : '#94a3b8'}" font-size="12" text-anchor="middle">C${isLp ? ' (SaÃ­da)' : ''}</text>
+                <text x="75" y="45" fill="${isBp ? '#a855f7' : '#94a3b8'}" font-size="12" text-anchor="middle">R${isBp ? ' (Saída)' : ''}</text>
+                <text x="128" y="45" fill="${isHp ? '#facc15' : '#94a3b8'}" font-size="12" text-anchor="middle">L${isHp ? ' (Saída)' : ''}</text>
+                <text x="195" y="48" fill="${isLp ? '#38bdf8' : '#94a3b8'}" font-size="12" text-anchor="middle">C${isLp ? ' (Saída)' : ''}</text>
             </svg>`;
         }
         function getMotorSvg() {
@@ -765,7 +765,7 @@
                 <circle cx="50" cy="50" r="25" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
                 <text x="50" y="54" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">M</text>
                 <line x1="75" y1="50" x2="120" y2="50" stroke="#f472b6" stroke-width="4" stroke-dasharray="2,2"/>
-                <text x="95" y="40" fill="#f472b6" font-size="10" text-anchor="middle">InÃ©rcia+Atrito</text>
+                <text x="95" y="40" fill="#f472b6" font-size="10" text-anchor="middle">Inércia+Atrito</text>
                 <path d="M130 20 Q160 50 130 80" fill="none" stroke="#38bdf8" stroke-width="4"/>
                 <circle cx="140" cy="50" r="4" fill="#facc15"/>
             </svg>`;
@@ -803,7 +803,7 @@
             }
         }
 
-        // --- ComputaÃ§Ã£o MatemÃ¡tica ---
+        // --- Computação Matemática ---
         function getAnalyticalStepY(t, z, w, isBp, isHp) {
             let y = 0;
             if (z < 1) {
@@ -850,7 +850,7 @@
                     else y_base = (stepY - getAnalyticalStepY(t-dt, z, w, isBp, isHp)) / dt;
                 }
 
-                // MÃ¡gica do Zero
+                // Mágica do Zero
                 let y_final = y_base;
                 if (sys.hasZero) {
                     let dy = i > 0 ? (y_base - prev_y_base) / dt : 0;
@@ -885,7 +885,7 @@
             ctx.textAlign = 'left';
         }
 
-        // --- GrÃ¡ficos EspecÃ­ficos ---
+        // --- Gráficos Específicos ---
 
         function drawSPlane() {
             const ctx = ctxSPlane; const w = ctx.canvas.width; const h = ctx.canvas.height;
@@ -952,12 +952,12 @@
             }
 
             ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
-            ctx.fillText('jÏ‰', cx + 5, 15); ctx.fillText('Ïƒ', w - 15, cy - 5);
+            ctx.fillText('jω', cx + 5, 15); ctx.fillText('σ', w - 15, cy - 5);
 
             if (mouseState.splane) {
                 const ms = mouseState.splane;
                 let realVal = (ms.x - cx) / scale; let imagVal = -(ms.y - cy) / scale;
-                drawCrosshair(ctx, ms.x, ms.y, `Ïƒ: ${realVal.toFixed(2)}`, `jÏ‰: ${imagVal.toFixed(2)}`);
+                drawCrosshair(ctx, ms.x, ms.y, `σ: ${realVal.toFixed(2)}`, `jω: ${imagVal.toFixed(2)}`);
             }
         }
 
@@ -1179,8 +1179,8 @@
             }
 
             ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
-            ctx.fillText('jÏ‰', mapX(0) + 5, padY + 12);
-            ctx.fillText('Ïƒ', w - padX + 8, mapY(0) - 5);
+            ctx.fillText('jω', mapX(0) + 5, padY + 12);
+            ctx.fillText('σ', w - padX + 8, mapY(0) - 5);
             ctx.fillStyle = '#f8fafc'; ctx.font = '10px sans-serif';
             ctx.fillText('x polos de malha aberta: 0 e -a', padX + 8, h - 10);
 
@@ -1190,13 +1190,13 @@
                 info.innerHTML = `
                     <div class="font-bold text-rose-300 mb-1">Leitura do LGR</div>
                     <div class="grid grid-cols-2 gap-x-2 gap-y-1">
-                        <span>a = 2Î¶Ï‰n</span><strong class="text-right">${a.toFixed(2)}</strong>
+                        <span>a = 2ζωn</span><strong class="text-right">${a.toFixed(2)}</strong>
                         <span>K atual</span><strong class="text-right">${kNow.toFixed(2)}</strong>
                         <span>K breakaway</span><strong class="text-right">${breakK.toFixed(2)}</strong>
-                        <span>polos</span><strong class="text-right">${r0.r.toFixed(2)} ${Math.abs(r0.i) > 0.01 ? `Â± j${Math.abs(r0.i).toFixed(2)}` : ', ' + r1.r.toFixed(2)}</strong>
+                        <span>polos</span><strong class="text-right">${r0.r.toFixed(2)} ${Math.abs(r0.i) > 0.01 ? `± j${Math.abs(r0.i).toFixed(2)}` : ', ' + r1.r.toFixed(2)}</strong>
                         <span>condicao</span><strong class="text-right ${stable ? 'text-emerald-300' : 'text-red-300'}">${stable ? 'estavel' : 'instavel/marginal'}</strong>
                     </div>
-                    <div class="mt-2 text-slate-400">O ponto amarelo anda sobre o lugar das raizes quando K muda. Em K = Ï‰nÂ² ele coincide com os polos do sistema atual.</div>`;
+                    <div class="mt-2 text-slate-400">O ponto amarelo anda sobre o lugar das raizes quando K muda. Em K = ωn² ele coincide com os polos do sistema atual.</div>`;
             }
         }
 
@@ -1258,7 +1258,7 @@
                 ctx.moveTo(mapX(0), mapY(0)); ctx.lineTo(mapX(tMax), mapY(tMax));
             } else if (sys.inputType === 'impulse') {
                 ctx.moveTo(padX, mapY(0)); ctx.lineTo(w-padX, mapY(0));
-                drawArrow(ctx, mapX(0), mapY(0), mapX(0), mapY(yMax*0.8), '#94a3b8', 'Î´(t)');
+                drawArrow(ctx, mapX(0), mapY(0), mapX(0), mapY(yMax*0.8), '#94a3b8', 'δ(t)');
             }
             ctx.stroke(); ctx.setLineDash([]);
 
@@ -1303,14 +1303,14 @@
             for(let i=0; i<data.length-1; i++) { if(curT >= data[i].t && curT <= data[i+1].t) { curY = data[i].y; break; } }
             ctx.beginPath(); ctx.arc(mapX(curT), mapY(curY), 6, 0, Math.PI*2); ctx.fillStyle = '#facc15'; ctx.fill();
 
-            // --- GABARITO DE MÃ‰TRICAS VISUAIS (Calculado de Forma NumÃ©rica por Causa dos Zeros) ---
+            // --- GABARITO DE MÉTRICAS VISUAIS (Calculado de Forma Numérica por Causa dos Zeros) ---
             let metricsHtml = "";
             let ess_val = (isStd && sys.zeta > 0) ? (2 * sys.zeta / sys.wn) : 0;
             
             if (sys.inputType === 'step') {
                 let mp_text = "N/A"; let ts_text = "N/A"; 
                 if (isStd && sys.zeta > 0 && sys.zeta < 1) {
-                    // Calculo numÃ©rico para abranger os Zeros perfeitamente
+                    // Calculo numérico para abranger os Zeros perfeitamente
                     let peakY = -Infinity; let peakT = 0;
                     let tr_val = 0; let ts_val = 0;
                     data.forEach(d => { 
@@ -1318,7 +1318,7 @@
                         if(tr_val === 0 && d.y >= 1.0) tr_val = d.t;
                     });
                     
-                    // Encontrar o Ãºltimo momento fora da faixa de 2%
+                    // Encontrar o último momento fora da faixa de 2%
                     for(let i=data.length-1; i>=0; i--) {
                         if(Math.abs(data[i].y - 1.0) > 0.02) { ts_val = data[i].t; break; }
                     }
@@ -1345,19 +1345,19 @@
                 } else if (isStd && sys.zeta >= 1) {
                     mp_text = "0%"; ts_text = "~" + (4 / (sys.zeta * sys.wn)).toFixed(2) + "s";
                 } else if (sys.zeta <= 0) {
-                    mp_text = "âˆž"; ts_text = "âˆž"; 
+                    mp_text = "∞"; ts_text = "∞"; 
                 }
                 metricsHtml = `<span>Pico (M<sub>p</sub>):</span> <span class="text-pink-400 font-bold text-right">${mp_text}</span>
-                               <span>AcomodaÃ§Ã£o:</span> <span class="text-emerald-400 font-bold text-right">${ts_text}</span>`;
+                               <span>Acomodação:</span> <span class="text-emerald-400 font-bold text-right">${ts_text}</span>`;
             } 
             else if (sys.inputType === 'ramp') {
                 if (sys.zeta > 0 && isStd) {
                     let tEnd = tMax * 0.8;
                     drawArrow(ctx, mapX(tEnd), mapY(tEnd), mapX(tEnd), mapY(tEnd - ess_val), '#f472b6', `ess = ${ess_val.toFixed(2)}`);
                     metricsHtml = `<span>Erro (e<sub>ss</sub>):</span> <span class="text-pink-400 font-bold text-right">${ess_val.toFixed(2)}</span>
-                                   <span>AcomodaÃ§Ã£o Erro:</span> <span class="text-emerald-400 font-bold text-right">~${(4/(sys.zeta*sys.wn)).toFixed(1)}s</span>`;
+                                   <span>Acomodação Erro:</span> <span class="text-emerald-400 font-bold text-right">~${(4/(sys.zeta*sys.wn)).toFixed(1)}s</span>`;
                 } else {
-                    metricsHtml = `<span>Erro (e<sub>ss</sub>):</span> <span class="text-pink-400 font-bold text-right">âˆž</span>`;
+                    metricsHtml = `<span>Erro (e<sub>ss</sub>):</span> <span class="text-pink-400 font-bold text-right">∞</span>`;
                 }
             } 
             else if (sys.inputType === 'impulse') {
@@ -1368,7 +1368,7 @@
                 if (sys.zeta > 0 && sys.zeta < 1 && isStd) {
                     const ts_val = 4 / (sys.zeta * sys.wn);
                     if(peakT <= tMax && peakY > 0) {
-                        drawArrow(ctx, mapX(peakT), mapY(0), mapX(peakT), mapY(peakY), '#f472b6', `Pico MÃ¡x`);
+                        drawArrow(ctx, mapX(peakT), mapY(0), mapX(peakT), mapY(peakY), '#f472b6', `Pico Máx`);
                         ctx.beginPath(); ctx.setLineDash([2,2]); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1;
                         ctx.moveTo(mapX(peakT), mapY(peakY)); ctx.lineTo(mapX(peakT), mapY(0)); ctx.stroke(); ctx.setLineDash([]);
                         ctx.fillStyle = '#facc15'; ctx.font = '10px sans-serif'; ctx.fillText(`tp = ${peakT.toFixed(2)}s`, mapX(peakT) + 5, mapY(0) - 10);
@@ -1379,8 +1379,8 @@
                         ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(`ts = ${ts_val.toFixed(2)}s`, mapX(ts_val) + 5, mapY(0) - 25);
                     }
                 }
-                metricsHtml = `<span>Pico MÃ¡x:</span> <span class="text-pink-400 font-bold text-right">${dataMax.toFixed(2)}</span>
-                               <span>AcomodaÃ§Ã£o (t<sub>s</sub>):</span> <span class="text-emerald-400 font-bold text-right">${ts_text}</span>`;
+                metricsHtml = `<span>Pico Máx:</span> <span class="text-pink-400 font-bold text-right">${dataMax.toFixed(2)}</span>
+                               <span>Acomodação (t<sub>s</sub>):</span> <span class="text-emerald-400 font-bold text-right">${ts_text}</span>`;
             }
             
             document.getElementById('metrics-grid').innerHTML = metricsHtml;
@@ -1495,7 +1495,7 @@
                 let wVal = Math.pow(10, lwVal);
                 let dbVal = dbMin + (h - padY - ms.y) / plotH * dbRange;
                 if(lwVal >= logMin && lwVal <= logMax && ms.y >= padY && ms.y <= h-padY) {
-                    drawCrosshair(ctx, ms.x, ms.y, `Ï‰: ${wVal.toFixed(1)} rad/s`, `Mag: ${dbVal.toFixed(1)} dB`);
+                    drawCrosshair(ctx, ms.x, ms.y, `ω: ${wVal.toFixed(1)} rad/s`, `Mag: ${dbVal.toFixed(1)} dB`);
                 }
             }
         }
@@ -1553,7 +1553,7 @@
                 if (i === 0) ctx.moveTo(mapX(d.lw), mapY(d.deg)); else ctx.lineTo(mapX(d.lw), mapY(d.deg));
                 
                 if(window.wgc_log && Math.abs(d.lw - window.wgc_log) < 0.02) {
-                    pm_deg = (180 + d.deg).toFixed(1) + "Â°";
+                    pm_deg = (180 + d.deg).toFixed(1) + "°";
                     ctx.beginPath(); ctx.moveTo(mapX(d.lw), mapY(-180)); ctx.lineTo(mapX(d.lw), mapY(d.deg));
                     ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
                     ctx.beginPath(); ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3; 
@@ -1572,13 +1572,13 @@
                     ctx.moveTo(mapX(markerLog), padY); ctx.lineTo(mapX(markerLog), h-padY); ctx.stroke(); ctx.setLineDash([]);
                     ctx.beginPath(); ctx.arc(mapX(markerLog), mapY(markerPhase), 4, 0, Math.PI*2); ctx.fillStyle = '#38bdf8'; ctx.fill();
                     ctx.fillStyle = '#38bdf8'; ctx.font = '10px sans-serif';
-                    ctx.fillText(`${fr.phase.toFixed(1)}Â°`, mapX(markerLog) + 6, mapY(markerPhase) - 6);
+                    ctx.fillText(`${fr.phase.toFixed(1)}°`, mapX(markerLog) + 6, mapY(markerPhase) - 6);
                 }
             }
 
             ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText(pMax + 'Â°', padX - 5, mapY(pMax) + 4);
-            ctx.fillText(pMin + 'Â°', padX - 5, mapY(pMin) + 4);
+            ctx.fillText(pMax + '°', padX - 5, mapY(pMax) + 4);
+            ctx.fillText(pMin + '°', padX - 5, mapY(pMin) + 4);
             ctx.textAlign = 'left'; ctx.fillText('rad/s', w - padX + 5, h - padY);
 
             if (mouseState.bodephase) {
@@ -1587,7 +1587,7 @@
                 let wVal = Math.pow(10, lwVal);
                 let pVal = pMin + (h - padY - ms.y) / plotH * pRange;
                 if(lwVal >= logMin && lwVal <= logMax && ms.y >= padY && ms.y <= h-padY) {
-                    drawCrosshair(ctx, ms.x, ms.y, `Ï‰: ${wVal.toFixed(1)} rad/s`, `Fase: ${pVal.toFixed(1)}Â°`);
+                    drawCrosshair(ctx, ms.x, ms.y, `ω: ${wVal.toFixed(1)} rad/s`, `Fase: ${pVal.toFixed(1)}°`);
                 }
             }
         }

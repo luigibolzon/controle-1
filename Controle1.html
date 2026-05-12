@@ -146,22 +146,22 @@
     <!-- Header e Presets Globais -->
     <header class="flex flex-col xl:flex-row justify-between items-center gap-4 bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-lg">
         <div>
-            <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">LaboratÃ³rio de Controle 1 (Master)</h1>
+            <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Laboratório de Controle 1 (Master)</h1>
             <p class="text-sm text-slate-400">Gabarito com Diagrama de Blocos, LGR, Nyquist e Bode interativos.</p>
         </div>
         <div class="flex flex-wrap gap-2 justify-center">
             <button onclick="setPreset('subamortecido')" id="btn-subamortecido" class="preset-btn active px-3 py-1.5 rounded text-sm border border-slate-600 text-slate-300">Subamortecido</button>
-            <button onclick="setPreset('critico')" id="btn-critico" class="preset-btn px-3 py-1.5 rounded text-sm border border-slate-600 text-slate-300">CrÃ­tico (Sem quicar)</button>
+            <button onclick="setPreset('critico')" id="btn-critico" class="preset-btn px-3 py-1.5 rounded text-sm border border-slate-600 text-slate-300">Crítico (Sem quicar)</button>
             <button onclick="setPreset('oscilador')" id="btn-oscilador" class="preset-btn px-3 py-1.5 rounded text-sm border border-slate-600 text-slate-300">Oscilador (Marginal)</button>
-            <button onclick="setPreset('instavel')" id="btn-instavel" class="preset-btn px-3 py-1.5 rounded text-sm border border-red-900/50 bg-red-950/30 text-red-400 hover:bg-red-600">InstÃ¡vel</button>
+            <button onclick="setPreset('instavel')" id="btn-instavel" class="preset-btn px-3 py-1.5 rounded text-sm border border-red-900/50 bg-red-950/30 text-red-400 hover:bg-red-600">Instável</button>
             <a href="matlab.html" target="_blank" class="px-3 py-1.5 rounded text-sm border border-sky-700 bg-sky-950/40 text-sky-200 hover:bg-sky-800">Sandbox MATLAB</a>
         </div>
     </header>
 
-    <!-- PAINEL SUPERIOR: Controles e Desenhos FÃ­sicos -->
+    <!-- PAINEL SUPERIOR: Controles e Desenhos Físicos -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         
-        <!-- 1. Ajustes MatemÃ¡ticos -->
+        <!-- 1. Ajustes Matemáticos -->
         <div class="card lg:col-span-1">
             <div class="card-header text-blue-400">1. O DNA do Sistema Final (<span class="math">G(s)</span>)</div>
             <div class="card-body flex flex-col justify-center gap-4">
@@ -198,7 +198,7 @@
                     <div class="flex justify-between items-center text-sm mb-1">
                         <label class="flex items-center gap-2 cursor-pointer text-emerald-400 font-bold">
                             <input type="checkbox" id="chk-zero" onchange="updateSystem(false)" class="w-4 h-4 rounded border-slate-600 bg-slate-800">
-                            AÃ§Ã£o PD (Add Zero)
+                            Ação PD (Add Zero)
                         </label>
                         <span id="val-zero" class="font-bold text-emerald-400">-2.0</span>
                     </div>
@@ -206,13 +206,13 @@
                 </div>
 
                 <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 mt-2">
-                    <p class="text-xs text-slate-400 mb-1 text-center">Eq. Diferencial OrdinÃ¡ria (EDO):</p>
+                    <p class="text-xs text-slate-400 mb-1 text-center">Eq. Diferencial Ordinária (EDO):</p>
                     <div id="eq-edo" class="text-center text-[13px] font-bold text-slate-200 math mb-1">
                         y''(t) + 3.0 y'(t) + 25.0 y(t) = 25.0 u(t)
                     </div>
                     <div class="text-center text-xs text-yellow-400 font-bold mb-3">Sinal: <span id="txt-input-type">Degrau = 1</span></div>
                     
-                    <p class="text-xs text-slate-400 mb-1 text-center">TransferÃªncia Completa (Laplace):</p>
+                    <p class="text-xs text-slate-400 mb-1 text-center">Transferência Completa (Laplace):</p>
                     <div class="text-center font-bold text-white math text-lg">
                         <span id="eq-num">25.0</span> <br>
                         <hr class="border-slate-500 my-1 w-3/4 mx-auto">
@@ -226,11 +226,11 @@
             </div>
         </div>
 
-        <!-- 2. Menu de Exemplos FÃ­sicos -->
+        <!-- 2. Menu de Exemplos Físicos -->
         <div class="card lg:col-span-2">
             <div class="card-header text-emerald-400">
-                <span>2. Tipo de Planta FÃ­sica</span>
-                <span id="txt-estabilidade" class="text-xs px-2 py-1 bg-emerald-900 text-emerald-300 rounded ml-2">EstÃ¡vel</span>
+                <span>2. Tipo de Planta Física</span>
+                <span id="txt-estabilidade" class="text-xs px-2 py-1 bg-emerald-900 text-emerald-300 rounded ml-2">Estável</span>
             </div>
             <div class="card-body grid grid-cols-1 md:grid-cols-2 gap-4">
                 
@@ -253,13 +253,13 @@
                         <div class="w-10 h-10 rounded bg-yellow-900/50 flex items-center justify-center text-yellow-400 border border-yellow-700">RLC</div>
                         <div>
                             <p class="font-bold text-sm text-slate-200">Filtro Passa-Alta</p>
-                            <p class="text-xs text-slate-400">Sinal no Indutor (AceleraÃ§Ã£o).</p>
+                            <p class="text-xs text-slate-400">Sinal no Indutor (Aceleração).</p>
                         </div>
                     </div>
                     <div onclick="setSystemType('motor')" id="btn-sys-motor" class="sys-btn p-2 flex items-center gap-3">
                         <div class="w-10 h-10 rounded bg-orange-900/50 flex items-center justify-center text-orange-400 border border-orange-700">Moto</div>
                         <div>
-                            <p class="font-bold text-sm text-slate-200">Motor (Controle de PosiÃ§Ã£o)</p>
+                            <p class="font-bold text-sm text-slate-200">Motor (Controle de Posição)</p>
                             <p class="text-xs text-slate-400">Sistema em Malha Fechada com sensor.</p>
                         </div>
                     </div>
@@ -273,7 +273,7 @@
         </div>
     </div>
 
-    <!-- NOVA SEÃ‡ÃƒO: 3. DIAGRAMA DE BLOCOS -->
+    <!-- NOVA SEÇÃO: 3. DIAGRAMA DE BLOCOS -->
     <div class="card w-full">
         <div class="card-header text-amber-400">
             <div class="flex items-center gap-3">
@@ -281,13 +281,13 @@
             </div>
             <select id="sel-diagram" onchange="setDiagramMode(this.value)" class="bg-slate-900 border border-slate-600 text-xs text-slate-300 rounded p-1 outline-none focus:border-amber-400">
                 <option value="open">Ver como: Malha Aberta Direta</option>
-                <option value="closed">Ver como: Malha Fechada (RealimentaÃ§Ã£o)</option>
+                <option value="closed">Ver como: Malha Fechada (Realimentação)</option>
             </select>
         </div>
         <div class="card-body p-4 bg-slate-950 flex flex-col items-center justify-center min-h-[140px]">
-            <!-- ExplicaÃ§Ã£o didÃ¡tica dinÃ¢mica -->
+            <!-- Explicação didática dinâmica -->
             <p id="txt-diagram-desc" class="text-xs text-slate-400 mb-4 italic text-center w-full max-w-2xl">
-                Neste modo, o sistema apenas recebe a entrada e gera a saÃ­da, sem corrigir os prÃ³prios erros.
+                Neste modo, o sistema apenas recebe a entrada e gera a saída, sem corrigir os próprios erros.
             </p>
             <!-- SVG do Diagrama de Blocos gerado via JS -->
             <div id="block-diagram-svg" class="w-full max-w-4xl h-24"></div>
@@ -307,7 +307,7 @@
         </div>
     </div>
 
-    <!-- PAINEL MEIO: GrÃ¡ficos de FrequÃªncia e Planos (3 colunas) -->
+    <!-- PAINEL MEIO: Gráficos de Frequência e Planos (3 colunas) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-grow">
         <!-- Plano S -->
         <div class="card min-h-[300px]">
@@ -410,7 +410,7 @@
         <div class="card-body p-2 relative">
             <div class="absolute top-4 right-4 bg-slate-900/90 border border-slate-700 rounded p-2 text-[10px] text-slate-300 z-10 shadow-lg pointer-events-none">
                 <div id="metrics-grid" class="grid grid-cols-2 gap-x-3 gap-y-1">
-                    <!-- ConteÃºdo Injetado via JS -->
+                    <!-- Conteúdo Injetado via JS -->
                 </div>
             </div>
             <canvas id="canvas-time"></canvas>
